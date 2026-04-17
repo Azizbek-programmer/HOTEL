@@ -1,0 +1,389 @@
+.authContainer {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  padding: 20px;
+}
+
+.authCard {
+  background: white;
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+}
+
+.authCard h2 {
+  font-size: 1.8rem;
+  color: #1a1a1a;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #666;
+  font-size: 0.9rem;
+  margin-bottom: 30px;
+}
+
+.form {
+  text-align: left;
+}
+
+.inputGroup {
+  margin-bottom: 20px;
+}
+
+.inputGroup label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #333;
+}
+
+.inputGroup input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: border-color 0.2s;
+}
+
+.inputGroup input:focus {
+  outline: none;
+  border-color: #d4af37;
+}
+
+.otpInput {
+  text-align: center;
+  letter-spacing: 15px;
+  font-size: 1.5rem !important;
+  font-weight: 700;
+}
+
+.submitBtn {
+  width: 100%;
+  padding: 14px;
+  background-color: #d4af37;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: initial 0.2s;
+}
+
+.submitBtn:hover {
+  background-color: #c49d2c;
+  transform: translateY(-1px);
+}
+
+.submitBtn:disabled {
+  background-color: #e0e0e0;
+  cursor: not-allowed;
+}
+
+.errorBanner {
+  background-color: #fee2e2;
+  color: #dc2626;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 0.85rem;
+}
+
+.footerText {
+  margin-top: 25px;
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.footerText a {
+  color: #d4af37;
+  font-weight: 600;
+}
+
+/* =======================================================
+   NEW SPLIT LAYOUT DESIGNS (LOGIN PAGE)
+   ======================================================= */
+
+.splitPageContainer {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f2f5fa; /* Very light subtle blue-gray off white */
+  padding: 30px;
+}
+
+.splitCardWrapper {
+  width: 100%;
+  max-width: 900px;
+  min-height: 500px;
+  display: flex;
+  background: linear-gradient(135deg, #2b6cb0 0%, #1a365d 100%);
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(26, 54, 93, 0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+/* LEFT PANEL */
+.leftPanel {
+  flex: 1;
+  padding: 50px 40px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+.leftContent {
+  position: relative;
+  z-index: 3;
+}
+
+.leftContent h1 {
+  font-size: 2.2rem;
+  letter-spacing: 2px;
+  margin-bottom: 5px;
+  font-weight: 800;
+}
+
+.leftContent h3 {
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 25px;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.leftContent p {
+  font-size: 0.85rem;
+  line-height: 1.8;
+  opacity: 0.85;
+}
+
+/* Abstract Decorations */
+.circleTop {
+  position: absolute;
+  top: -50px;
+  left: -50px;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.circleBottom {
+  position: absolute;
+  bottom: -80px;
+  left: 20%;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 80%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* RIGHT PANEL (White Card Area) */
+.rightPanel {
+  width: 45%;
+  background: white;
+  border-radius: 20px;
+  padding: 50px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin: 15px; /* Creates the floating effect of the white card inside the blue */
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+.formContainer {
+  width: 100%;
+}
+
+.formSectionTitle {
+  font-size: 2rem;
+  color: #1a365d;
+  margin-bottom: 10px;
+  font-weight: 800;
+}
+
+.formSubtitle {
+  font-size: 0.75rem;
+  color: #a0aec0;
+  margin-bottom: 30px;
+}
+
+/* Form Styles for this exact page */
+.splitForm {
+  display: flex;
+  flex-direction: column;
+}
+
+.inputGroupStyle2 {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.inputGroupStyle2 label {
+  position: absolute;
+  top: -8px;
+  left: 10px;
+  background: white;
+  padding: 0 5px;
+  font-size: 0.7rem;
+  color: #718096;
+  font-weight: 600;
+  z-index: 1;
+}
+
+.inputGroupStyle2 input {
+  width: 100%;
+  padding: 14px 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: #2d3748;
+  outline: none;
+  transition: all 0.3s ease;
+  background-color: transparent;
+}
+
+.inputGroupStyle2 input:focus {
+  border-color: #3182ce;
+  box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+}
+
+.otpInputPremium {
+  text-align: center;
+  letter-spacing: 15px;
+  font-size: 1.5rem !important;
+  font-weight: 700;
+  width: 100%;
+  padding: 14px 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: #2d3748;
+  outline: none;
+  transition: all 0.3s ease;
+  background-color: transparent;
+}
+
+.otpInputPremium:focus {
+  border-color: #3182ce;
+  box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+}
+
+.passwordInputWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.togglePasswordBtn {
+  position: absolute;
+  right: 15px;
+  background: none;
+  border: none;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #2b6cb0;
+  cursor: pointer;
+}
+
+.formFooterActions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  font-size: 0.75rem;
+}
+
+.rememberWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #4a5568;
+}
+
+.forgotLink {
+  color: #2b6cb0;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.forgotLink:hover {
+  text-decoration: underline;
+}
+
+.signInBtn {
+  background: #1a365d;
+  color: white;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 15px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.2s;
+  box-shadow: 0 4px 14px rgba(26, 54, 93, 0.3);
+}
+
+.signInBtn:hover {
+  background: #2b6cb0;
+  transform: translateY(-2px);
+}
+
+.signInBtn:disabled {
+  background: #a0aec0;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.signUpPrompt {
+  margin-top: 25px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #718096;
+}
+
+.signUpPrompt a {
+  color: #2b6cb0;
+  font-weight: 700;
+  margin-left: 5px;
+}
+
+/* Responsiveness */
+@media (max-width: 768px) {
+  .splitCardWrapper {
+    flex-direction: column;
+    height: auto;
+  }
+  
+  .leftPanel {
+    padding: 40px 20px;
+    text-align: center;
+  }
+  
+  .rightPanel {
+    width: auto;
+    margin: 0;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.1);
+  }
+}

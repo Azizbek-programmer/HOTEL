@@ -1,0 +1,13 @@
+{
+  "name": "hotel-project",
+  "private": true,
+  "workspaces": [
+    "bekent",
+    "front"
+  ],
+  "scripts": {
+    "bekent:dev": "npm run start:dev --workspace=bekent",
+    "front:dev": "npm run dev --workspace=front",
+    "install:all": "npm install"
+  }
+}

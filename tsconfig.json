@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@backend/*": ["bekent/src/*"],
+      "@frontend/*": ["front/src/*"]
+    },
+    "composite": true,
+    "declaration": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "target": "ESNext",
+    "skipLibCheck": true
+  },
+  "files": [],
+  "references": [
+    { "path": "./bekent" },
+    { "path": "./front" }
+  ]
+}
