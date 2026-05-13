@@ -17,6 +17,9 @@ import { RoomImageModule } from './room-image/room-image.module';
 import { ReviewModule } from './review/review.module';
 import { HotelServicesModule } from './service/service.module';
 import { NotificationModule } from './notification/notification.module';
+import { MessageModule } from './message/message.module';
+import { AnalyticsModule } from './analytics/analytics.module';
+import { FoodModule } from './food/food.module';
 
 @Module({
   imports: [
@@ -35,6 +38,9 @@ import { NotificationModule } from './notification/notification.module';
     ReviewModule,
     HotelServicesModule,
     NotificationModule,
+    MessageModule,
+    AnalyticsModule,
+    FoodModule,
   ],
   controllers: [AppController],
   providers: [

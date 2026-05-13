@@ -32,7 +32,7 @@ export class NotificationController {
 
   @Post()
   @UseGuards(RolesGuard)
-  @Roles(Role.ADMIN, Role.STAFF)
+  @Roles(Role.ADMIN, Role.STAFF, Role.GUEST)
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Create a notification (Admin/Staff)' })
   @ApiResponse({ status: 201, description: 'Notification created' })

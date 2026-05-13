@@ -1,35 +1,100 @@
-import { BaseSeeder } from '../../common/seeds/base/seeder.base';
+import { PrismaService } from '../../prisma/prisma.service';
+import { ISeeder } from '../../common/seeds/base/seeder.base';
+import { Role, Status } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
-import { Role } from '@prisma/client';
 import { faker } from '@faker-js/faker';
 
-export class UserSeeder extends BaseSeeder {
+export class UserSeeder implements ISeeder {
   readonly name = 'user';
 
-  async run(): Promise<void> {
-    const userCount = 50; // Jami 50 ta foydalanuvchi
-    const password_hash = await bcrypt.hash('secret123', 10);
+  constructor(private readonly prisma: PrismaService) {}
 
-    this.logger.log(`👥 Seeding ${userCount} users...`);
+  async run() {
+    console.log('👥 Seeding diverse user base...');
+    const passwordHash = await bcrypt.hash('password123', 10);
 
-    for (let i = 0; i < userCount; i++) {
-      const email = faker.internet.email().toLowerCase();
-      
-      // Idempotency check
-      const exists = await (this.prisma as any).user.findUnique({ where: { email } });
-      if (exists) continue;
+    let currentId = 1000;
 
-      await (this.prisma as any).user.create({
-        data: {
-          email,
+    // 1. Super Admin (Always fixed for dev)
+    await this.prisma.user.upsert({
+      where: { email: 'admin@hotel.uz' },
+      update: {},
+      create: {
+        full_name: 'Super Administrator',
+        email: 'admin@hotel.uz',
+        phone: '+998901234567',
+        password_hash: passwordHash,
+        role: Role.SUPERADMIN,
+        status: Status.ACTIVE,
+        is_verified: true,
+        guestId: (currentId++).toString(),
+      },
+    });
+
+    // 2. Regular Admins
+    const adminCount = 3;
+    for (let i = 1; i <= adminCount; i++) {
+      const email = `admin${i}@hotel.com`;
+      await this.prisma.user.upsert({
+        where: { email },
+        update: {},
+        create: {
           full_name: faker.person.fullName(),
+          email,
           phone: faker.phone.number(),
-          password_hash,
-          role: faker.helpers.arrayElement([Role.GUEST, Role.STAFF]),
+          password_hash: passwordHash,
+          role: Role.ADMIN,
+          status: Status.ACTIVE,
           is_verified: true,
+          guestId: (currentId++).toString(),
         },
       });
     }
-    console.log('✅ 50 Users seeded successfully');
+
+    // 3. Staff members (More varied)
+    const staffCount = 10;
+    for (let i = 1; i <= staffCount; i++) {
+      const email = `staff${i}@hotel.com`;
+      await this.prisma.user.upsert({
+        where: { email },
+        update: {},
+        create: {
+          full_name: faker.person.fullName(),
+          email,
+          phone: faker.phone.number(),
+          password_hash: passwordHash,
+          role: Role.STAFF,
+          status: Status.ACTIVE,
+          is_verified: true,
+          guestId: (currentId++).toString(),
+        },
+      });
+    }
+
+    // 4. Guests (Increase to 50 for better analytics)
+    const guestCount = 50;
+    for (let i = 1; i <= guestCount; i++) {
+      const email = faker.internet.email().toLowerCase();
+      // Takrorlanmas bo'lishi uchun 6 xonali tasodifiy raqam beramiz
+      const gId = faker.string.numeric(6); 
+      
+      await this.prisma.user.upsert({
+        where: { email },
+        update: {},
+        create: {
+          full_name: faker.person.fullName(),
+          email,
+          phone: faker.phone.number(),
+          password_hash: passwordHash,
+          role: Role.GUEST,
+          status: faker.helpers.arrayElement([Status.ACTIVE, Status.ACTIVE, Status.ACTIVE, Status.BLOCKED]),
+          is_verified: true,
+          created_at: faker.date.past({ years: 1 }),
+          guestId: gId,
+        },
+      });
+    }
+
+    console.log(`✅ Successfully seeded ${1 + adminCount + staffCount + guestCount} diverse users!`);
   }
 }

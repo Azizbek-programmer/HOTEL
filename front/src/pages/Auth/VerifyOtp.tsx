@@ -25,12 +25,21 @@ const VerifyOtp = () => {
     setMessage('');
 
     try {
-      await authService.verifyOtp({ email, otp });
-      setMessage('Account successfull verified! Redirecting to Login...');
+      const response = await authService.verifyOtp({ email, otp });
+      
+      // Auto-login after verification
+      if (response.access_token) {
+        localStorage.setItem('access_token', response.access_token);
+        localStorage.setItem('refresh_token', response.refresh_token);
+        await authService.getMe();
+      }
+
+      setMessage('Account successfully verified! Redirecting...');
       
       setTimeout(() => {
-        navigate('/login', { replace: true });
-      }, 2500);
+        navigate('/profile', { replace: true });
+        window.location.reload();
+      }, 1500);
     } catch (err: any) {
       setError(err.response?.data?.message || 'Kod noto\'g\'ri kiritildi');
     } finally {

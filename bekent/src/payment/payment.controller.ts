@@ -27,6 +27,7 @@ import { UpdateTransactionStatusDto } from './dto/update-transaction-status.dto'
 import { Roles } from '../common/decorators/index';
 import { RolesGuard } from '../common/guards/index';
 import { Role } from '@prisma/client';
+import { GetCurrentUser } from '../common/decorators/index';
 
 @ApiTags('payments')
 @ApiBearerAuth()
@@ -35,13 +36,15 @@ export class PaymentController {
   constructor(private readonly paymentService: PaymentService) {}
 
   @Post()
-  @UseGuards(RolesGuard)
-  @Roles(Role.ADMIN, Role.STAFF)
+  // @Roles yopib qo'yilgan, oddiy Guestlar o'z to'lovlarini amalga oshirishi ruxsat etiladi. Lekin xavfsizlik uchun faqat o'ziga ruxsat.
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Create a payment record (Admin/Staff)' })
+  @ApiOperation({ summary: 'Create a payment record (Guest/Admin/Staff)' })
   @ApiResponse({ status: 201, description: 'Payment created' })
-  create(@Body() dto: CreatePaymentDto) {
-    return this.paymentService.create(dto);
+  create(
+    @Body() dto: CreatePaymentDto,
+    @GetCurrentUser() user: any
+  ) {
+    return this.paymentService.create(user, dto);
   }
 
   @Get()

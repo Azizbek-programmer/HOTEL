@@ -23,6 +23,11 @@ export class RolesGuard implements CanActivate {
       throw new ForbiddenException('Access denied: no role assigned');
     }
 
+    // Superadmin has absolute power and bypasses all roles checks
+    if (user.role === Role.SUPERADMIN) {
+      return true;
+    }
+
     const hasRole = requiredRoles.includes(user.role);
     if (!hasRole) {
       throw new ForbiddenException('Access denied: insufficient permissions');

@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: hotel_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: hotel
+    ports:
+      - "5433:5432"
+    volumes:
+      - hotel_pgdata:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hotel_backend
+    restart: always
+    ports:
+      - "4003:4003"
+    environment:
+      - DATABASE_URL=postgresql://postgres:1234@postgres:5432/hotel?schema=public
+      - PORT=4003
+      - AT_SECRET=at-secret-very-long-and-secure
+      - RT_SECRET=rt-secret-very-long-and-secure
+      - MAIL_HOST=smtp.gmail.com
+      - MAIL_USER=azizbekmirzavaliyev31@gmail.com
+      - MAIL_PASS=xvjpiiwerzuzxrvd
+      - SUPER_ADMIN_EMAIL=admin@hotel.uz
+      - SUPER_ADMIN_PASSWORD=SuperSecurePassword123!
+      - SUPER_ADMIN_NAME=Super Administrator
+    depends_on:
+      - postgres
+
+volumes:
+  hotel_pgdata:

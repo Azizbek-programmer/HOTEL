@@ -1,0 +1,62 @@
+{
+  "header": {
+    "suites": "Lyukslar",
+    "cuisine": "Oshxona",
+    "wellness": "Salomatlik",
+    "bookings": "Band qilishlar",
+    "myAccount": "Mening hisobim",
+    "viewProfile": "Profilni ko'rish",
+    "prestigeMember": "Prestij a'zosi"
+  },
+  "hero": {
+    "welcome": "Mirvanaga xush kelibsiz",
+    "pure": "Sof",
+    "elegance": "Nafislik.",
+    "description": "Dunyoning eng jonli kurort maskanini his qiling. Zumrad bog'lar firuza okean bilan mukammal uyg'unlikda uchrashadigan joy.",
+    "bookSuite": "Lyuks band qilish",
+    "viewGallery": "Galereyani ko'rish"
+  },
+  "footer": {
+    "luxeResort": "Luxe Resort",
+    "copyright": "Global Heritage Group qismi © 2026",
+    "privacy": "Maxfiylik",
+    "terms": "Shartlar",
+    "career": "Karyera",
+    "contact": "Aloqa"
+  },
+  "profile": {
+    "myAccount": "Mening hisobim",
+    "backToHotel": "Mehmonxonaga qaytish",
+    "status": "Holat",
+    "points": "Ballar",
+    "signOut": "Xavfsiz chiqish",
+    "settings": "Hisob sozlamalari",
+    "fullName": "To'liq ism",
+    "email": "Elektron pochta",
+    "phone": "Telefon raqami",
+    "memberSince": "A'zolik vaqti",
+    "edit": "Tahrirlash",
+    "security": "Xavfsizlik",
+    "securityDesc": "Parolingizni va ikki faktorli autentifikatsiyani yangilang.",
+    "payments": "To'lovlar",
+    "paymentsDesc": "Kredit kartalaringizni va hisob-kitoblarni boshqaring."
+  },
+  "auth": {
+    "login": "Kirish",
+    "register": "Ro'yxatdan o'tish",
+    "email": "Elektron pochta",
+    "password": "Parol",
+    "forgotPassword": "Parolni unutdingizmi?",
+    "noAccount": "Hisobingiz yo'qmi?",
+    "hasAccount": "Hisobingiz bormi?",
+    "createAccount": "Hashamatli hisobingizni yarating",
+    "welcomeBack": "Prestige'ga xush kelibsiz",
+    "signIn": "Kirish",
+    "signUp": "Ro'yxatdan o'tish"
+  },
+  "notFound": {
+    "title": "Xona topilmadi",
+    "description": "Siz qidirayotgan sahifa topilmadi. Ko'rinishidan, bu xona hali qurilmagan yoki havola noto'g'ri. Bizning premium lyukslarimizni o'rganish uchun lobbiga qayting.",
+    "backHome": "Lobbiga qaytish"
+  }
+}

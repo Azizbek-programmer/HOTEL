@@ -23,6 +23,9 @@ import { ReviewService } from './review.service';
 import { CreateReviewDto } from './dto/create-review.dto';
 import { UpdateReviewDto } from './dto/update-review.dto';
 import { GetCurrentUser, Public } from '../common/decorators/index';
+import { ReviewType } from '@prisma/client';
+
+
 
 @ApiTags('reviews')
 @Controller('reviews')
@@ -45,11 +48,19 @@ export class ReviewController {
   @Public()
   @Get()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Get all reviews (optionally filter by hotelId)' })
-  @ApiQuery({ name: 'hotelId', required: false, description: 'Filter by hotel UUID' })
-  @ApiResponse({ status: 200, description: 'Reviews list' })
-  findAll(@Query('hotelId') hotelId?: string) {
-    return this.reviewService.findAll(hotelId);
+  @ApiOperation({ summary: 'Get all reviews with filters' })
+  @ApiQuery({ name: 'hotelId', required: false })
+  @ApiQuery({ name: 'roomId', required: false })
+  @ApiQuery({ name: 'serviceId', required: false })
+  @ApiQuery({ name: 'type', enum: ReviewType, required: false })
+  @ApiResponse({ status: 200, description: 'List of reviews' })
+  findAll(
+    @Query('hotelId') hotelId?: string,
+    @Query('roomId') roomId?: string,
+    @Query('serviceId') serviceId?: string,
+    @Query('type') type?: ReviewType,
+  ) {
+    return this.reviewService.findAll(hotelId, roomId, serviceId, type);
   }
 
   @Public()
@@ -59,7 +70,7 @@ export class ReviewController {
   @ApiParam({ name: 'id', description: 'Review UUID' })
   @ApiResponse({ status: 200, description: 'Review details' })
   @ApiResponse({ status: 404, description: 'Review not found' })
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
+  findOne(@Param('id') id: string) {
     return this.reviewService.findOne(id);
   }
 
@@ -70,7 +81,7 @@ export class ReviewController {
   @ApiParam({ name: 'id', description: 'Review UUID' })
   @ApiResponse({ status: 200, description: 'Review updated' })
   update(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @GetCurrentUser('sub') userId: string,
     @Body() dto: UpdateReviewDto,
   ) {
@@ -84,7 +95,7 @@ export class ReviewController {
   @ApiParam({ name: 'id', description: 'Review UUID' })
   @ApiResponse({ status: 200, description: 'Review deleted' })
   remove(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @GetCurrentUser('sub') userId: string,
     @GetCurrentUser('role') role: string,
   ) {

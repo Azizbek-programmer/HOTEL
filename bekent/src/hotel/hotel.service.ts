@@ -22,6 +22,7 @@ export class HotelService {
     return hotel;
   }
 
+
   async findAll() {
     return this.prisma.hotel.findMany({
       include: {

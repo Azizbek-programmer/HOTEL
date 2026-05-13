@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { UpdateRoomDto } from './dto/update-room.dto';
 import { UpdateRoomStatusDto } from './dto/update-room-status.dto';
+import { RoomCategory, RoomStatus } from '@prisma/client';
 
 @Injectable()
 export class RoomService {
@@ -11,13 +12,17 @@ export class RoomService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(dto: CreateRoomDto) {
-    const hotel = await this.prisma.hotel.findUnique({ where: { id: dto.hotelId } });
+    const { images, ...roomData } = dto;
+    const hotel = await this.prisma.hotel.findUnique({ where: { id: roomData.hotelId } });
     if (!hotel) {
-      throw new NotFoundException(`Hotel not found: ${dto.hotelId}`);
+      throw new NotFoundException(`Hotel not found: ${roomData.hotelId}`);
     }
 
     const room = await this.prisma.room.create({
-      data: dto,
+      data: {
+        ...roomData,
+        ...(images && images.length > 0 ? { images: { create: images } } : {})
+      },
       include: { hotel: { select: { id: true, name: true } } },
     });
 
@@ -25,14 +30,18 @@ export class RoomService {
     return room;
   }
 
-  async findAll(hotelId?: string) {
-    const where = hotelId ? { hotelId } : {};
+  async findAll(hotelId?: string, category?: RoomCategory, status?: RoomStatus) {
+    const where: any = {};
+    if (hotelId) where.hotelId = hotelId;
+    if (category) where.category = category;
+    if (status) where.status = status;
 
     return this.prisma.room.findMany({
       where,
       include: {
         hotel: { select: { id: true, name: true } },
-        images: true,
+        images: { orderBy: { order: 'asc' } },
+        _count: { select: { reviews: true } }
       },
       orderBy: { roomNumber: 'asc' },
     });
@@ -45,9 +54,15 @@ export class RoomService {
         hotel: true,
         bookings: {
           orderBy: { createdAt: 'desc' },
+          take: 5,
+        },
+        images: { orderBy: { order: 'asc' } },
+        reviews: {
+          include: { user: { select: { id: true, full_name: true } } },
+          orderBy: { createdAt: 'desc' },
           take: 10,
         },
-        images: true,
+        _count: { select: { bookings: true, reviews: true } }
       },
     });
 
@@ -60,17 +75,27 @@ export class RoomService {
 
   async update(id: string, dto: UpdateRoomDto) {
     await this.findOne(id);
+    const { images, ...updateData } = dto;
 
-    if (dto.hotelId) {
-      const hotel = await this.prisma.hotel.findUnique({ where: { id: dto.hotelId } });
+    if (updateData.hotelId) {
+      const hotel = await this.prisma.hotel.findUnique({ where: { id: updateData.hotelId } });
       if (!hotel) {
-        throw new BadRequestException(`Hotel not found: ${dto.hotelId}`);
+        throw new BadRequestException(`Hotel not found: ${updateData.hotelId}`);
+      }
+    }
+
+    if (images) {
+      await this.prisma.roomImage.deleteMany({ where: { roomId: id } });
+      if (images.length > 0) {
+        await this.prisma.roomImage.createMany({
+          data: images.map(img => ({ ...img, roomId: id }))
+        });
       }
     }
 
     const room = await this.prisma.room.update({
       where: { id },
-      data: dto,
+      data: updateData,
     });
 
     this.logger.log(`Room updated: ${room.roomNumber} (${room.id})`);
@@ -80,12 +105,20 @@ export class RoomService {
   async updateStatus(id: string, dto: UpdateRoomStatusDto) {
     await this.findOne(id);
 
+    const updateData: any = {};
+    if (dto.status) updateData.status = dto.status;
+    if (dto.serviceStatus) updateData.serviceStatus = dto.serviceStatus;
+
+    if (Object.keys(updateData).length === 0) {
+      throw new BadRequestException('No status provided to update');
+    }
+
     const room = await this.prisma.room.update({
       where: { id },
-      data: { status: dto.status },
+      data: updateData,
     });
 
-    this.logger.log(`Room status updated: ${room.roomNumber} -> ${dto.status}`);
+    this.logger.log(`Room status updated: ${room.roomNumber} -> Status: ${dto.status || room.status}, Service: ${dto.serviceStatus || room.serviceStatus}`);
     return room;
   }
 

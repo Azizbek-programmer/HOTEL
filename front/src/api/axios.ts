@@ -42,6 +42,7 @@ api.interceptors.response.use(
     if (originalRequest?.url?.includes('/auth/refresh')) {
        localStorage.removeItem('access_token');
        localStorage.removeItem('refresh_token');
+       localStorage.removeItem('user');
        window.location.href = '/login';
        return Promise.reject(error);
     }
@@ -83,6 +84,7 @@ api.interceptors.response.use(
         processQueue(err, null);
         localStorage.removeItem('access_token');
         localStorage.removeItem('refresh_token');
+        localStorage.removeItem('user');
         window.location.href = '/login';
         return Promise.reject(err);
       } finally {
@@ -90,12 +92,9 @@ api.interceptors.response.use(
       }
     }
 
-    // Agar backenddan 403 Forbidden kelsa (masalan "User no longer exists" yoki "blocked")
-    if (error.response?.status === 403) {
-      localStorage.removeItem('access_token');
-      localStorage.removeItem('refresh_token');
-      window.location.href = '/login';
-    }
+    // Remove aggressive 403 auto-logout.
+    // 403 is often thrown by RolesGuard for insufficient permissions.
+    // Auto-logging out on 403 causes users to be randomly kicked out if they click a restricted button.
 
     return Promise.reject(error);
   }

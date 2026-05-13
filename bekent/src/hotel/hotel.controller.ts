@@ -51,6 +51,7 @@ export class HotelController {
     return this.hotelService.findAll();
   }
 
+
   @Public()
   @Get(':id')
   @HttpCode(HttpStatus.OK)
@@ -58,7 +59,7 @@ export class HotelController {
   @ApiParam({ name: 'id', description: 'Hotel UUID' })
   @ApiResponse({ status: 200, description: 'Returns the hotel' })
   @ApiResponse({ status: 404, description: 'Hotel not found' })
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
+  findOne(@Param('id') id: string) {
     return this.hotelService.findOne(id);
   }
 
@@ -72,7 +73,7 @@ export class HotelController {
   @ApiResponse({ status: 200, description: 'Hotel updated' })
   @ApiResponse({ status: 403, description: 'Forbidden — Admin only' })
   @ApiResponse({ status: 404, description: 'Hotel not found' })
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateHotelDto) {
+  update(@Param('id') id: string, @Body() dto: UpdateHotelDto) {
     return this.hotelService.update(id, dto);
   }
 
@@ -86,7 +87,7 @@ export class HotelController {
   @ApiResponse({ status: 200, description: 'Hotel deleted' })
   @ApiResponse({ status: 403, description: 'Forbidden — Admin only' })
   @ApiResponse({ status: 404, description: 'Hotel not found' })
-  remove(@Param('id', ParseUUIDPipe) id: string) {
+  remove(@Param('id') id: string) {
     return this.hotelService.remove(id);
   }
 }

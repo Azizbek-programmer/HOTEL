@@ -13,7 +13,7 @@ export class RoomImageService {
     const room = await this.prisma.room.findUnique({ where: { id: dto.roomId } });
     if (!room) throw new NotFoundException('Room not found');
 
-    return (this.prisma as any).$transaction(async (tx: any) => {
+    return this.prisma.$transaction(async (tx) => {
       if (dto.isMain) {
         await tx.roomImage.updateMany({
           where: { roomId: dto.roomId, isMain: true },
@@ -29,15 +29,15 @@ export class RoomImageService {
   }
 
   async findAll(roomId?: string) {
-    return (this.prisma as any).roomImage.findMany({
+    return this.prisma.roomImage.findMany({
       where: roomId ? { roomId } : {},
       include: { room: { select: { roomNumber: true } } },
-      orderBy: [{ isMain: 'desc' }, { createdAt: 'desc' }],
+      orderBy: [{ isMain: 'desc' }, { order: 'asc' }, { createdAt: 'desc' }],
     });
   }
 
   async findOne(id: string) {
-    const image = await (this.prisma as any).roomImage.findUnique({
+    const image = await this.prisma.roomImage.findUnique({
       where: { id },
       include: { room: true },
     });
@@ -47,7 +47,7 @@ export class RoomImageService {
 
   async update(id: string, dto: UpdateRoomImageDto) {
     const image = await this.findOne(id);
-    return (this.prisma as any).$transaction(async (tx: any) => {
+    return this.prisma.$transaction(async (tx) => {
       if (dto.isMain) {
         await tx.roomImage.updateMany({
           where: { roomId: image.roomId, isMain: true, NOT: { id } },
@@ -60,7 +60,7 @@ export class RoomImageService {
 
   async remove(id: string) {
     await this.findOne(id);
-    await (this.prisma as any).roomImage.delete({ where: { id } });
+    await this.prisma.roomImage.delete({ where: { id } });
     return { message: 'Deleted' };
   }
 }

@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { UnauthorizedException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
@@ -24,15 +24,15 @@ export class AtStrategy extends PassportStrategy(Strategy, 'jwt') {
     });
 
     if (!user) {
-      throw new ForbiddenException('User no longer exists');
+      throw new UnauthorizedException('User no longer exists');
     }
 
     if (user.status === 'BLOCKED') {
-      throw new ForbiddenException('Your account is blocked');
+      throw new UnauthorizedException('Your account is blocked');
     }
 
     if (!user.hashedRefreshToken) {
-      throw new ForbiddenException('You are logged out. Please login again.');
+      throw new UnauthorizedException('You are logged out. Please login again.');
     }
 
     return payload;

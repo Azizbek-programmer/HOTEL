@@ -1,9 +1,15 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum } from 'class-validator';
-import { RoomStatus } from '@prisma/client';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsEnum, IsOptional } from 'class-validator';
+import { RoomStatus, RoomServiceStatus } from '@prisma/client';
 
 export class UpdateRoomStatusDto {
-  @ApiProperty({ enum: RoomStatus, example: 'maintenance' })
+  @ApiPropertyOptional({ enum: RoomStatus, example: 'maintenance' })
+  @IsOptional()
   @IsEnum(RoomStatus)
-  status: RoomStatus;
+  status?: RoomStatus;
+
+  @ApiPropertyOptional({ enum: RoomServiceStatus, example: 'cleaning' })
+  @IsOptional()
+  @IsEnum(RoomServiceStatus)
+  serviceStatus?: RoomServiceStatus;
 }

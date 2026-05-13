@@ -4,7 +4,12 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { UserSeeder } from '../../database/seeders/user.seeder';
 import { HotelSeeder } from '../../database/seeders/hotel.seeder';
 import { RoomSeeder } from '../../database/seeders/room.seeder';
+import { ServiceSeeder } from '../../database/seeders/service.seeder';
 import { BookingSeeder } from '../../database/seeders/booking.seeder';
+import { ReviewSeeder } from '../../database/seeders/review.seeder';
+import { FoodSeeder } from '../../database/seeders/food.seeder';
+import { FoodOrderSeeder } from '../../database/seeders/food-order.seeder';
+import { ServiceRequestSeeder } from '../../database/seeders/service-request.seeder';
 import { ISeeder } from './base/seeder.base';
 
 async function bootstrap() {
@@ -16,7 +21,12 @@ async function bootstrap() {
     new UserSeeder(prisma),
     new HotelSeeder(prisma),
     new RoomSeeder(prisma),
+    new ServiceSeeder(prisma),
+    new FoodSeeder(prisma),
     new BookingSeeder(prisma),
+    new ReviewSeeder(prisma),
+    new FoodOrderSeeder(prisma),
+    new ServiceRequestSeeder(prisma),
   ];
 
   const args = process.argv.slice(2);

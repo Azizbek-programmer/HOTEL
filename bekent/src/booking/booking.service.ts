@@ -16,14 +16,16 @@ export class BookingService {
     const checkIn = new Date(dto.checkInDate);
     const checkOut = new Date(dto.checkOutDate);
 
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
     if (checkIn >= checkOut) throw new BadRequestException('Check-out date must be after check-in date');
-    if (checkIn < new Date()) throw new BadRequestException('Check-in date cannot be in the past');
+    if (checkIn < today) throw new BadRequestException('Check-in date cannot be in the past');
 
-    return (this.prisma as any).$transaction(async (tx: any) => {
+    return this.prisma.$transaction(async (tx) => {
       // 1. Check room
       const room = await tx.room.findUnique({ where: { id: dto.roomId } });
       if (!room) throw new NotFoundException(`Room with ID ${dto.roomId} not found`);
-      if (room.status !== 'available') throw new BadRequestException('Room is not available');
+      if (room.status === 'maintenance') throw new BadRequestException('Room is currently under maintenance');
 
       // 2. Overlap check
       const overlapping = await tx.booking.findFirst({
@@ -38,6 +40,11 @@ export class BookingService {
       });
       if (overlapping) throw new BadRequestException('Room is already booked for these dates');
 
+      // Hisoblash: Necha kunligiga qarab haqiqiy summani chiqarish
+      const msPerNight = 1000 * 60 * 60 * 24;
+      const nights = Math.max(1, Math.ceil((checkOut.getTime() - checkIn.getTime()) / msPerNight));
+      const calculatedTotalPrice = nights * room.pricePerNight;
+
       // 3. Create booking
       const booking = await tx.booking.create({
         data: {
@@ -45,23 +52,23 @@ export class BookingService {
           roomId: dto.roomId,
           checkInDate: checkIn,
           checkOutDate: checkOut,
-          totalPrice: dto.totalPrice,
-          status: 'pending' as BookingStatus,
-          paymentStatus: 'unpaid' as PaymentStatus,
+          totalPrice: calculatedTotalPrice,
+          guestName: dto.guestName,
+          passportNumber: dto.passportNumber,
+          status: 'pending',
+          paymentStatus: 'unpaid',
         },
         include: { room: { include: { hotel: true } } },
       });
 
       // 4. Create notification
-      if (tx.notification) {
-        await tx.notification.create({
-          data: {
-            userId,
-            title: 'Booking yaratildi',
-            message: `${(booking as any).room?.hotel?.name || 'Hotel'}da xona band qilindi. Status: pending`,
-          },
-        });
-      }
+      await tx.notification.create({
+        data: {
+          userId,
+          title: 'Booking yaratildi',
+          message: `${booking.room?.hotel?.name || 'Hotel'}da xona band qilindi. Status: pending`,
+        },
+      });
 
       this.logger.log(`Booking created: ${booking.id}`);
       return booking;
@@ -69,10 +76,10 @@ export class BookingService {
   }
 
   async findAll(userId?: string) {
-    return (this.prisma as any).booking.findMany({
+    return this.prisma.booking.findMany({
       where: userId ? { userId } : {},
       include: {
-        room: { include: { hotel: { select: { name: true } } } },
+        room: { include: { hotel: { select: { name: true } }, images: true } },
         user: { select: { full_name: true, email: true } },
         payments: true,
       },
@@ -81,7 +88,7 @@ export class BookingService {
   }
 
   async findOne(id: string, userId?: string, role?: string) {
-    const booking = await (this.prisma as any).booking.findUnique({
+    const booking = await this.prisma.booking.findUnique({
       where: { id },
       include: { 
         room: { include: { hotel: true } }, 
@@ -106,31 +113,41 @@ export class BookingService {
     if (dto.checkInDate) data.checkInDate = new Date(dto.checkInDate);
     if (dto.checkOutDate) data.checkOutDate = new Date(dto.checkOutDate);
 
-    return (this.prisma as any).booking.update({ where: { id }, data });
+    return this.prisma.booking.update({ where: { id }, data });
   }
 
   async updateStatus(id: string, dto: UpdateBookingStatusDto) {
     const booking = await this.findOne(id);
 
-    return (this.prisma as any).$transaction(async (tx: any) => {
+    return this.prisma.$transaction(async (tx) => {
       const updated = await tx.booking.update({
         where: { id },
         data: { status: dto.status },
       });
 
-      if (tx.notification) {
-        await tx.notification.create({
-          data: {
-            userId: booking.userId,
-            title: 'Status o\'zgardi',
-            message: `Booking holati: ${dto.status}`,
-          },
-        });
-      }
+      // Status o'zgarganda xabarnoma yuborish
+      await tx.notification.create({
+        data: {
+          userId: booking.userId,
+          title: 'Booking status o\'zgardi',
+          message: `Sizning broningiz holati: ${dto.status} ga o'zgardi.`,
+        },
+      });
 
-      const roomStatus = dto.status === 'confirmed' ? 'occupied' : dto.status === 'cancelled' ? 'available' : undefined;
-      if (roomStatus) {
-        await tx.room.update({ where: { id: (booking as any).roomId }, data: { status: roomStatus } });
+      // Agar confirmed bo'lsa, xonani 'occupied' qilish va bookingCount'ni oshirish
+      if (dto.status === 'confirmed') {
+        await tx.room.update({
+          where: { id: booking.roomId },
+          data: { 
+            status: 'occupied',
+            bookingCount: { increment: 1 } 
+          }
+        });
+      } else if (dto.status === 'cancelled') {
+        await tx.room.update({
+          where: { id: booking.roomId },
+          data: { status: 'available' }
+        });
       }
 
       return updated;
@@ -139,7 +156,7 @@ export class BookingService {
 
   async updatePaymentStatus(id: string, dto: UpdatePaymentStatusDto) {
     await this.findOne(id);
-    return (this.prisma as any).booking.update({
+    return this.prisma.booking.update({
       where: { id },
       data: { paymentStatus: dto.paymentStatus },
     });
@@ -147,7 +164,7 @@ export class BookingService {
 
   async remove(id: string) {
     await this.findOne(id);
-    await (this.prisma as any).booking.delete({ where: { id } });
+    await this.prisma.booking.delete({ where: { id } });
     return { message: 'Booking deleted' };
   }
 }

@@ -1,11 +1,11 @@
 import api from '../api/axios';
-import type { RegisterDto, LoginDto, VerifyOtpDto, Tokens, ForgotPasswordDto, ResetPasswordDto } from '../types/auth.types';
+import type { RegisterDto, LoginDto, VerifyOtpDto, Tokens, ForgotPasswordDto, ResetPasswordDto, User } from '../types/auth.types';
 
 export const authService = {
   // Ro'yxatdan o'tish
   async register(data: RegisterDto) {
     const response = await api.post('/auth/register', data);
-    return response.data; // { message: '...' }
+    return response.data;
   },
 
   // OTP tekshirish
@@ -24,12 +24,22 @@ export const authService = {
     return response.data;
   },
 
+  // Get Current User Profile
+  async getMe(): Promise<User> {
+    const response = await api.get('/users/me');
+    localStorage.setItem('user', JSON.stringify(response.data));
+    return response.data;
+  },
+
   // Logout
   async logout() {
-    await api.post('/auth/logout');
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('refresh_token');
-    localStorage.removeItem('user');
+    try {
+      await api.post('/auth/logout');
+    } finally {
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('refresh_token');
+      localStorage.removeItem('user');
+    }
   },
 
   // Forgot Password

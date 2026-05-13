@@ -55,7 +55,7 @@ export class BookingController {
 
   @Get()
   @UseGuards(RolesGuard)
-  @Roles(Role.ADMIN, Role.STAFF)
+  @Roles(Role.SUPERADMIN, Role.ADMIN, Role.STAFF)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Get all bookings (Admin/Staff)' })
   @ApiResponse({ status: 200, description: 'All bookings list' })
@@ -69,8 +69,11 @@ export class BookingController {
   @ApiParam({ name: 'id', description: 'Booking UUID' })
   @ApiResponse({ status: 200, description: 'Booking details' })
   @ApiResponse({ status: 404, description: 'Booking not found' })
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.bookingService.findOne(id);
+  findOne(
+    @Param('id') id: string,
+    @GetCurrentUser() user: any
+  ) {
+    return this.bookingService.findOne(id, user?.sub, user?.role);
   }
 
   @Patch(':id')
@@ -81,7 +84,7 @@ export class BookingController {
   @ApiParam({ name: 'id', description: 'Booking UUID' })
   @ApiResponse({ status: 200, description: 'Booking updated' })
   update(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @Body() dto: UpdateBookingDto,
   ) {
     return this.bookingService.update(id, dto);
@@ -95,7 +98,7 @@ export class BookingController {
   @ApiParam({ name: 'id', description: 'Booking UUID' })
   @ApiResponse({ status: 200, description: 'Booking status updated' })
   updateStatus(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @Body() dto: UpdateBookingStatusDto,
   ) {
     return this.bookingService.updateStatus(id, dto);
@@ -109,7 +112,7 @@ export class BookingController {
   @ApiParam({ name: 'id', description: 'Booking UUID' })
   @ApiResponse({ status: 200, description: 'Payment status updated' })
   updatePaymentStatus(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @Body() dto: UpdatePaymentStatusDto,
   ) {
     return this.bookingService.updatePaymentStatus(id, dto);
@@ -122,7 +125,7 @@ export class BookingController {
   @ApiOperation({ summary: 'Delete a booking (Admin only)' })
   @ApiParam({ name: 'id', description: 'Booking UUID' })
   @ApiResponse({ status: 200, description: 'Booking deleted' })
-  remove(@Param('id', ParseUUIDPipe) id: string) {
+  remove(@Param('id') id: string) {
     return this.bookingService.remove(id);
   }
 }

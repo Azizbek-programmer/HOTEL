@@ -33,6 +33,14 @@ export class AuthService {
     const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
     const normalizedEmail = dto.email.toLowerCase().trim();
 
+    let guestId = '';
+    let isUnique = false;
+    while (!isUnique) {
+      guestId = Math.floor(1000 + Math.random() * 9000).toString();
+      const existing = await this.prisma.user.findUnique({ where: { guestId } });
+      if (!existing) isUnique = true;
+    }
+
     await this.prisma.user.create({
       data: {
         full_name: dto.full_name,
@@ -41,6 +49,7 @@ export class AuthService {
         phone: dto.phone,
         otp,
         otpExpires,
+        guestId,
       },
     });
 
@@ -50,12 +59,10 @@ export class AuthService {
   }
 
   async login(dto: LoginDto): Promise<Tokens> {
+    const normalizedEmail = dto.email.toLowerCase().trim();
     const user = await this.prisma.user.findFirst({
       where: {
-        email: {
-          equals: dto.email.trim(),
-          mode: 'insensitive',
-        },
+        email: normalizedEmail,
       },
     });
 
@@ -73,7 +80,14 @@ export class AuthService {
     if (!passwordMatches) throw new ForbiddenException('Access Denied');
 
     const tokens = await this.getTokens(user.id, user.email, user.role);
-    await this.updateRtHash(user.id, tokens.refresh_token);
+    
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        hashedRefreshToken: await bcrypt.hash(tokens.refresh_token, 10),
+        status: 'ACTIVE'
+      }
+    });
 
     return tokens;
   }
@@ -86,6 +100,7 @@ export class AuthService {
       },
       data: {
         hashedRefreshToken: null,
+        status: 'INACTIVE'
       },
     });
 
@@ -112,12 +127,10 @@ export class AuthService {
   }
 
   async verifyOtp(dto: VerifyOtpDto) {
+    const normalizedEmail = dto.email.toLowerCase().trim();
     const user = await this.prisma.user.findFirst({
       where: {
-        email: {
-          equals: dto.email.trim(),
-          mode: 'insensitive',
-        },
+        email: normalizedEmail,
       },
     });
 
@@ -125,6 +138,7 @@ export class AuthService {
     if (user.otp !== dto.otp) throw new BadRequestException('Invalid OTP');
     if (!user.otpExpires || user.otpExpires < new Date()) throw new BadRequestException('OTP expired');
 
+    // Muvaffaqiyatli Verify
     await this.prisma.user.update({
       where: { id: user.id },
       data: {
@@ -134,16 +148,21 @@ export class AuthService {
       },
     });
 
-    return { message: 'Verified successfully' };
+    // To'g'ridan-to'g'ri tizimga kiritish uchun token generatsiya qilamiz
+    const tokens = await this.getTokens(user.id, user.email, user.role);
+    await this.updateRtHash(user.id, tokens.refresh_token);
+
+    return { 
+      message: 'Verified successfully',
+      ...tokens
+    };
   }
 
   async forgotPassword(dto: ForgotPasswordDto): Promise<{ message: string }> {
+    const normalizedEmail = dto.email.toLowerCase().trim();
     const user = await this.prisma.user.findFirst({
       where: {
-        email: {
-          equals: dto.email.trim(),
-          mode: 'insensitive',
-        },
+        email: normalizedEmail,
       },
     });
 
@@ -169,12 +188,10 @@ export class AuthService {
       throw new BadRequestException('Passwords do not match');
     }
 
+    const normalizedEmail = dto.email.toLowerCase().trim();
     const user = await this.prisma.user.findFirst({
       where: {
-        email: {
-          equals: dto.email.trim(),
-          mode: 'insensitive',
-        },
+        email: normalizedEmail,
       },
     });
 

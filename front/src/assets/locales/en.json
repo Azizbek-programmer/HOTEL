@@ -1,0 +1,62 @@
+{
+  "header": {
+    "suites": "Suites",
+    "cuisine": "Cuisine",
+    "wellness": "Wellness",
+    "bookings": "Bookings",
+    "myAccount": "My Account",
+    "viewProfile": "View Profile",
+    "prestigeMember": "Prestige Member"
+  },
+  "hero": {
+    "welcome": "Welcome to Nirvana",
+    "pure": "Pure",
+    "elegance": "Elegance.",
+    "description": "Experience the world's most vibrant resort destination. Where the emerald gardens meet the turquoise ocean in perfect harmony.",
+    "bookSuite": "Book a Suite",
+    "viewGallery": "View Gallery"
+  },
+  "footer": {
+    "luxeResort": "Luxe Resort",
+    "copyright": "Part of the Global Heritage Group © 2026",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "career": "Career",
+    "contact": "Contact"
+  },
+  "profile": {
+    "myAccount": "My Account",
+    "backToHotel": "Back to Hotel",
+    "status": "Status",
+    "points": "Points",
+    "signOut": "Sign Out Securely",
+    "settings": "Account Settings",
+    "fullName": "Full Name",
+    "email": "Email Address",
+    "phone": "Phone Number",
+    "memberSince": "Member Since",
+    "edit": "Edit",
+    "security": "Security",
+    "securityDesc": "Update your password and two-factor authentication.",
+    "payments": "Payments",
+    "paymentsDesc": "Manage your credit cards and billing information."
+  },
+  "auth": {
+    "login": "Login",
+    "register": "Register",
+    "email": "Email Address",
+    "password": "Password",
+    "forgotPassword": "Forgot Password?",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "createAccount": "Create your luxury account",
+    "welcomeBack": "Welcome back to Prestige",
+    "signIn": "Sign In",
+    "signUp": "Sign Up"
+  },
+  "notFound": {
+    "title": "Room Not Found",
+    "description": "We couldn't find the page you're looking for. It seems this room has not been built yet or the link is incorrect. Return to the lobby to explore our premium suites.",
+    "backHome": "Back to Lobby"
+  }
+}

@@ -33,6 +33,16 @@ export class CreateHotelDto {
   @Max(5)
   starLevel: number;
 
+  @ApiPropertyOptional({ example: 'Best Luxury Hotel 2025, Eco-Friendly Certified' })
+  @IsOptional()
+  @IsString()
+  achievements?: string;
+
+  @ApiPropertyOptional({ example: ['https://image1.jpg', 'https://image2.jpg'] })
+  @IsOptional()
+  @IsString({ each: true })
+  images?: string[];
+
   @ApiProperty({ example: '2026-04-15T14:00:00Z' })
   @IsDateString()
   checkInTime: string;

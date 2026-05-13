@@ -44,10 +44,12 @@ export class AuthController {
     return this.authService.logout(userId);
   }
 
+  @Public()
+  @UseGuards(RtGuard)
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Refresh tokens using Access Token' })
+  @ApiOperation({ summary: 'Refresh tokens using Refresh Token' })
   refreshTokens(@GetCurrentUser('sub') userId: string): Promise<Tokens> {
     return this.authService.refreshTokens(userId);
   }

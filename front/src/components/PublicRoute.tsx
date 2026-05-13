@@ -1,6 +1,5 @@
-import { useEffect } from 'react';
 import type { ReactNode, FC } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 
 interface PublicRouteProps {
   children: ReactNode;
@@ -8,16 +7,9 @@ interface PublicRouteProps {
 
 const PublicRoute: FC<PublicRouteProps> = ({ children }) => {
   const token = localStorage.getItem('access_token');
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    if (token) {
-      navigate('/', { replace: true });
-    }
-  }, [token, navigate]);
 
   if (token) {
-    return null; // Redirecting...
+    return <Navigate to="/" replace />;
   }
 
   return <>{children}</>;
